@@ -91,8 +91,26 @@ Storage variables are optional for local runs. Upload to S3 is enabled only when
 - __ATP_STORAGE_USERNAME__ - Optional. S3 access key (required only for upload)
 - __ATP_STORAGE_PASSWORD__ - Optional. S3 secret key (required only for upload)
 - __ATP_STORAGE_BUCKET__ - Optional. S3 bucket name (required only for upload)
-- __ATP_STORAGE_PROVIDER__ - Optional. Storage type (`aws` or `minio` or `s3`), default `minio`
-- __ATP_STORAGE_SERVER_UI_URL__ - Optional. S3 UI URL, used to build result links
+- __ATP_STORAGE_PROVIDER__ - Optional. Storage type (`aws`, `minio`, `s3` or `gcs`), default `minio`. The value is trimmed and lower-cased
+- __ATP_STORAGE_SERVER_UI_URL__ - Optional. S3 UI URL, used to build result links (not used for `gcs`)
+- __ATP_STORAGE_REGION__ - Optional. Region passed to s5cmd; for `gcs` defaults to `auto`
+- __STORAGE_DEBUG__ / __DEBUG_MODE__ - Optional. `true` prints the full s5cmd output and debug log instead of hiding it
+- __STORAGE_PREFLIGHT__ - Optional. `true` uploads a tiny probe file before the tests start and reports whether credentials/endpoint/bucket work
+
+##### Google Cloud Storage (`ATP_STORAGE_PROVIDER=gcs`)
+
+Uses the S3-compatible API with an HMAC key (Cloud Storage > Settings > Interoperability):
+
+- `ATP_STORAGE_PROVIDER=gcs`
+- `ATP_STORAGE_SERVER_URL=https://storage.googleapis.com`
+- `ATP_STORAGE_USERNAME` - HMAC access key (`GOOG1E...`)
+- `ATP_STORAGE_PASSWORD` - HMAC secret (40 characters)
+- `ATP_STORAGE_BUCKET` - bucket name; the HMAC service account needs write access to it
+- `ATP_STORAGE_GCS_PROJECT` - Optional. Appended to console links as `?project=...`
+- `ATP_STORAGE_GCS_CONSOLE_URL` - Optional. Console base URL, default `https://console.cloud.google.com/storage/browser`
+
+Links are printed as `https://console.cloud.google.com/storage/browser/<bucket>/Result/<env>/<date>/<time>/allure-results/`.
+The `Report view` link still comes from `ATP_REPORT_VIEW_UI_URL`.
 - __CURRENT_DATE__ - Optional. Format `YYYY-MM-DD`, example: `2025-07-30`
 - __CURRENT_TIME__ - Optional. Format `HH:MM:SS`, example `23:45:12`
 - __POD_SECURITY_CONTEXT__ - Optional. UID/GID pin merged with chart defaults (`runAsNonRoot`, `seccompProfile`). Default `{ runAsUser: 1007, fsGroup: 1007 }`. `runAsUser` / `runAsGroup` / `fsGroup` are omitted when Helm sees `security.openshift.io/v1` (OpenShift `restricted-v2`). Always applied to the runner Job
