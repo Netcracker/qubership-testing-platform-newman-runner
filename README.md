@@ -81,6 +81,13 @@ flowchart TD
 - __ATP_TESTS_GIT_REPO_BRANCH__ - Branch to clone
 - __ATP_TESTS_GIT_TOKEN__ - Git access token
 - __ATP_TESTS_GIT_MODULES_IGNORE__ - Optional boolean. Set to `true` to skip Git submodule initialization; set to `false` (the default) to initialize submodules recursively. Files stored in skipped submodules will not be available. Only `true` and `false` are supported
+- __ATP_TESTS_GIT_SPARSE_PATHS__ - Optional. Opt-in partial clone for repositories that mix service code with tests. When unset (the default), the full shallow clone is used. Accepted values:
+  - `auto` - directories are derived from `TEST_PARAMS.execution_list` (`name` and `env` of each entry; a file contributes its parent directory)
+  - a comma-separated list of paths, e.g. `tests/smoke,environments/local.json`
+  - Only the blobs under the requested directories (plus root-level files) are downloaded. Submodules are initialized only when they lie under those directories.
+  - Sparse mode is skipped (full clone is used) when `MAVEN_BUILD` is enabled, when any entry is `all`, or when a path is absolute or contains `..`.
+  - If the Git server does not support partial clone, or the sparse clone fails, the runner logs a warning and falls back to the full shallow clone.
+  - The clone mode and size (`.git` and total) are logged after the clone.
 - __TEST_PARAMS__ - JSON which contains parameters for collections execution. See `TEST_PARAMS example` and `TEST_PARAMS description` section
 
 #### Input for ATP Newman Runner
@@ -91,8 +98,26 @@ Storage variables are optional for local runs. Upload to S3 is enabled only when
 - __ATP_STORAGE_USERNAME__ - Optional. S3 access key (required only for upload)
 - __ATP_STORAGE_PASSWORD__ - Optional. S3 secret key (required only for upload)
 - __ATP_STORAGE_BUCKET__ - Optional. S3 bucket name (required only for upload)
-- __ATP_STORAGE_PROVIDER__ - Optional. Storage type (`aws` or `minio` or `s3`), default `minio`
-- __ATP_STORAGE_SERVER_UI_URL__ - Optional. S3 UI URL, used to build result links
+- __ATP_STORAGE_PROVIDER__ - Optional. Storage type (`aws`, `minio`, `s3` or `gcs`), default `minio`. The value is trimmed and lower-cased
+- __ATP_STORAGE_SERVER_UI_URL__ - Optional. S3 UI URL, used to build result links (not used for `gcs`)
+- __ATP_STORAGE_REGION__ - Optional. Region passed to s5cmd; for `gcs` defaults to `auto`
+- __STORAGE_DEBUG__ / __DEBUG_MODE__ - Optional. `true` prints the full s5cmd output and debug log instead of hiding it
+- __STORAGE_PREFLIGHT__ - Optional. `true` uploads a tiny probe file before the tests start and reports whether credentials/endpoint/bucket work
+
+##### Google Cloud Storage (`ATP_STORAGE_PROVIDER=gcs`)
+
+Uses the S3-compatible API with an HMAC key (Cloud Storage > Settings > Interoperability):
+
+- `ATP_STORAGE_PROVIDER=gcs`
+- `ATP_STORAGE_SERVER_URL=https://storage.googleapis.com`
+- `ATP_STORAGE_USERNAME` - HMAC access key (`GOOG1E...`)
+- `ATP_STORAGE_PASSWORD` - HMAC secret (40 characters)
+- `ATP_STORAGE_BUCKET` - bucket name; the HMAC service account needs write access to it
+- `ATP_STORAGE_GCS_PROJECT` - Optional. Appended to console links as `?project=...`
+- `ATP_STORAGE_GCS_CONSOLE_URL` - Optional. Console base URL, default `https://console.cloud.google.com/storage/browser`
+
+Links are printed as `https://console.cloud.google.com/storage/browser/<bucket>/Result/<env>/<date>/<time>/allure-results/`.
+The `Report view` link still comes from `ATP_REPORT_VIEW_UI_URL`.
 - __CURRENT_DATE__ - Optional. Format `YYYY-MM-DD`, example: `2025-07-30`
 - __CURRENT_TIME__ - Optional. Format `HH:MM:SS`, example `23:45:12`
 
