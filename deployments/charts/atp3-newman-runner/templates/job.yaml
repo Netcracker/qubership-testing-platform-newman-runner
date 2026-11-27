@@ -8,9 +8,19 @@ spec:
   ttlSecondsAfterFinished: {{ .Values.ATP_RUNNER_JOB_TTL }}
   template:
     spec:
+      securityContext:
+        {{- include "securityContext.pod" . | nindent 8 }}
+      {{- if .Values.AFFINITY }}
+      affinity: {{- toYaml .Values.AFFINITY | nindent 8 }}
+      {{- end }}
+      {{- if .Values.TOLERATIONS }}
+      tolerations: {{- toYaml .Values.TOLERATIONS | nindent 8 }}
+      {{- end }}
       containers:
       - name: atp3-newman-runner
         image: '{{ .Values.DOCKER_TAG }}'
+        securityContext:
+          {{- include "securityContext.container" . | nindent 12 }}
         resources:
           requests:
             memory: '{{ .Values.MEMORY_REQUEST }}'
