@@ -1,6 +1,7 @@
 FROM node:20-alpine
 
 ENV HOME_EX=/app
+ENV HOME=/app
 
 RUN echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/community/" >/etc/apk/repositories && \
     echo "https://dl-cdn.alpinelinux.org/alpine/v3.22/main/" >>/etc/apk/repositories && \
@@ -47,6 +48,17 @@ COPY --chown=runner:runner --chmod=755 scripts/runtimes/newman-setup.sh /scripts
 COPY --chown=runner:runner --chmod=755 start_tests.sh /start_tests.sh
 COPY --chown=runner:runner --chmod=755 maven-install.sh /maven-install.sh
 COPY --chown=runner:runner --chmod=755 entrypoint.sh /app/entrypoint.sh
+
+# chgrp 0 + g=u supports OpenShift restricted-v2 (arbitrary UID, member of gid 0)
+# while Kubernetes can still run the container as USER 1007 via owner permissions.
+# Group-writable /etc/passwd lets the entrypoint register the arbitrary UID.
+RUN chown -R runner:runner /app /scripts /tools /start_tests.sh /maven-install.sh \
+    && chgrp -R 0 /app /scripts /tools /start_tests.sh /maven-install.sh \
+    && chmod -R g=u /app /scripts /tools \
+    && chmod g+rx /app /scripts /tools \
+    && chmod g=u /start_tests.sh /maven-install.sh \
+    && chgrp 0 /etc/passwd \
+    && chmod g=u /etc/passwd
 
 USER 1007
 

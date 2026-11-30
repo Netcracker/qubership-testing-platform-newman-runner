@@ -95,6 +95,12 @@ Storage variables are optional for local runs. Upload to S3 is enabled only when
 - __ATP_STORAGE_SERVER_UI_URL__ - Optional. S3 UI URL, used to build result links
 - __CURRENT_DATE__ - Optional. Format `YYYY-MM-DD`, example: `2025-07-30`
 - __CURRENT_TIME__ - Optional. Format `HH:MM:SS`, example `23:45:12`
+- __POD_SECURITY_CONTEXT__ - Optional. UID/GID pin merged with chart defaults (`runAsNonRoot`, `seccompProfile`). Default `{ runAsUser: 1007, fsGroup: 1007 }`. `runAsUser` / `runAsGroup` / `fsGroup` are omitted when Helm sees `security.openshift.io/v1` (OpenShift `restricted-v2`). Always applied to the runner Job
+- __CONTAINER_SECURITY_CONTEXT__ - Optional overrides merged with chart defaults (`allowPrivilegeEscalation: false`, drop `ALL`). Always applied to the runner Job
+
+The Job always gets a pod and container `securityContext` (`runAsNonRoot`, `RuntimeDefault` seccomp, drop `ALL` capabilities).
+
+On vanilla Kubernetes, `POD_SECURITY_CONTEXT` pins UID/GID **1007**. On OpenShift Helm detects `security.openshift.io/v1` and omits `runAsUser`/`runAsGroup`/`fsGroup` so `restricted-v2` can assign the project UID range. Offline `helm template` without `--api-versions security.openshift.io/v1` looks like Kubernetes and keeps the UID pin.
 
 #### TEST_PARAMS Example (execution_list — preferred)
 
