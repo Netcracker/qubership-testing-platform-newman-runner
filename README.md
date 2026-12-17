@@ -118,7 +118,7 @@ The `Report view` link still comes from `ATP_REPORT_VIEW_UI_URL`.
 
 The Job always gets a pod and container `securityContext` (`runAsNonRoot`, `RuntimeDefault` seccomp, drop `ALL` capabilities).
 
-On vanilla Kubernetes, `POD_SECURITY_CONTEXT` pins UID/GID **1007**. On OpenShift Helm detects `security.openshift.io/v1` and omits `runAsUser`/`runAsGroup`/`fsGroup` so `restricted-v2` can assign the project UID range. Offline `helm template` without `--api-versions security.openshift.io/v1` looks like Kubernetes and keeps the UID pin.
+On vanilla Kubernetes, `POD_SECURITY_CONTEXT` pins UID/GID __1007__. On OpenShift Helm detects `security.openshift.io/v1` and omits `runAsUser`/`runAsGroup`/`fsGroup` so `restricted-v2` can assign the project UID range. Offline `helm template` without `--api-versions security.openshift.io/v1` looks like Kubernetes and keeps the UID pin.
 
 #### TEST_PARAMS Example (execution_list — preferred)
 
