@@ -88,7 +88,10 @@ check_mandatory_env_vars() {
         check_env_var "ATP_STORAGE_SERVER_URL" ""
         check_env_var "ATP_STORAGE_BUCKET" ""
         check_env_var "ATP_STORAGE_PROVIDER" ""
-        check_env_var "ATP_STORAGE_SERVER_UI_URL" ""
+        # GCS builds links from the Google Cloud console, no UI URL needed
+        if [[ "${ATP_STORAGE_PROVIDER,,}" != "gcs" ]]; then
+            check_env_var "ATP_STORAGE_SERVER_UI_URL" ""
+        fi
     fi
     check_env_var "CURRENT_DATE" "date +%F"
     check_env_var "CURRENT_TIME" "date +%H-%M-%S"
